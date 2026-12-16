@@ -158,257 +158,172 @@
    frontmatter cssclasses: [cairn-text-on-rules].
    -------------------------------------------------------------------------- */
 
-/* Chromium lays out heights in steps of 1/64 px. When the rule spacing isn't
-   a whole number of steps, text drifts off the rules by about 1 px in 500
-   lines. `--cairn-text-pitch` is in px. A pitch in em would follow the font
-   size of a heading or a code line. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules) {
-  --cairn-text-pitch: round(
-    nearest,
-    calc(var(--font-text-size) * var(--line-height-normal)),
-    calc(1px / 64)
-  );
   --list-spacing: 0;
-}
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-contentContainer {
-  --cairn-rule-pitch: var(--cairn-text-pitch);
-}
+  & .cm-line.HyperMD-header {
+    line-height: var(--cairn-rule-pitch);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 
-/* Cairn's H1 and H2 underlines are borders, and a border is part of the
-   height of the line, so the underlines are backgrounds on the rule under the
-   heading. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header {
-  line-height: var(--cairn-text-pitch);
-  padding-top: 0;
-  padding-bottom: 0;
-  border-bottom: none;
-  background-repeat: no-repeat;
-}
+  /* The fold arrow and CodeMirror's widget buffers are one heading font size
+     tall. A box of that height on the baseline or at the text top reaches below
+     the line, and the heading is then one rule taller. */
+  & .cm-line.HyperMD-header > :is(.cm-widgetBuffer, .cm-fold-indicator) {
+    vertical-align: top;
+  }
 
-/* The fold arrow and CodeMirror's widget buffers are one heading font size
-   tall. A box of that height on the baseline or at the text top reaches below
-   the line, and the heading is then one rule taller. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header
-  > :is(.cm-widgetBuffer, .cm-fold-indicator) {
-  vertical-align: top;
-}
+  /* The capital letters of an H1 or an H2 sit in the middle between the top of
+     the heading and the underline on the lower rule. */
+  & .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) {
+    text-box: trim-both cap alphabetic;
+    padding-top: calc((2 * var(--cairn-rule-pitch) - 1cap) / 2);
+    padding-bottom: calc((2 * var(--cairn-rule-pitch) - 1cap) / 2 - var(--cairn-underline-width));
+  }
 
-/* The capital letters of an H1 or an H2 sit in the middle between the top of
-   the heading and the underline on the lower rule. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) {
-  text-box: trim-both cap alphabetic;
-  padding-top: calc((2 * var(--cairn-text-pitch) - 1cap) / 2);
-  padding-bottom: calc((2 * var(--cairn-text-pitch) - 1cap) / 2);
-}
+  /* A quote card is taller than the lines of the card by the padding and the
+     edge above the first line and below the last line. The rounding of blocks
+     below would add a rule to the first and the last line, so the lines of the
+     card have height: auto. The blank line after a quote is as tall as the rest
+     of the rule. */
+  &.is-live-preview .cm-content > .cm-line.HyperMD-quote:not(.HyperMD-callout) {
+    height: auto;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header-1 {
-  background-image:
-    linear-gradient(var(--cairn-kraft-deep), var(--cairn-kraft-deep)),
-    linear-gradient(var(--cairn-kraft-deep), var(--cairn-kraft-deep));
-  background-size: 100% 1px, 100% 1px;
-  background-position: left bottom, left bottom 2px;
-}
+  &.is-live-preview .cm-content
+    > .cm-line.HyperMD-quote:not(.HyperMD-callout)
+    + .cm-line:has(> br:only-child) {
+    --cairn-quote-extra: calc(2 * (var(--cairn-quote-line-padding) + var(--cairn-quote-edge-width)));
+    height: calc(var(--cairn-rule-pitch) - var(--cairn-quote-extra));
+    line-height: calc(var(--cairn-rule-pitch) - var(--cairn-quote-extra));
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header-2 {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--cairn-kraft-deep) 0 3px,
-    rgba(0, 0, 0, 0) 3px 6px
-  );
-  background-size: 100% 1px;
-  background-position: left bottom;
-}
+  /* Obsidian ends a quote at a heading, so a heading can follow a quote without
+     a blank line. The last line of the card then gets the height of the blank
+     line as padding. */
+  &.is-live-preview .cm-content
+    > .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ .HyperMD-header) {
+    padding-bottom: calc(
+      var(--cairn-rule-pitch) - var(--cairn-quote-line-padding) - 2 * var(--cairn-quote-edge-width)
+    );
+  }
 
-/* A quote card is 18px taller than the lines of the card, because Cairn adds
-   8px of padding and a 1px edge above the first line and below the last line
-   in 06-editor.css. The rounding of blocks below would add a rule to the
-   first and the last line, so the lines of the card have height: auto. The
-   blank line after a quote is as tall as the rest of the rule. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
-  .cm-content
-  > .cm-line.HyperMD-quote:not(.HyperMD-callout) {
-  height: auto;
-}
+  /* A block a fraction of a pixel taller than one rule would round up to two
+     rules, so the rounding subtracts 0.5px first. CodeMirror sets the height of
+     each .cm-gap for the lines off screen, so the rounding doesn't apply to
+     .cm-gap. */
+  & .cm-content > :not(.cm-gap) {
+    height: calc-size(auto, round(up, calc(size - 0.5px), var(--cairn-rule-pitch)));
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
-  .cm-content
-  > .cm-line.HyperMD-quote:not(.HyperMD-callout)
-  + .cm-line:has(> br:only-child) {
-  height: calc(var(--cairn-text-pitch) - 18px);
-  line-height: calc(var(--cairn-text-pitch) - 18px);
-}
+  /* Obsidian renders a table only after a blank line. */
+  & .cm-content > .cm-line:has(> br:only-child):has(+ .cm-table-widget) {
+    height: 0;
+    line-height: 0;
+  }
 
-/* Obsidian ends a quote at a heading, so a heading can follow a quote without
-   a blank line. The last line of the card then gets the height of the blank
-   line as padding. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
-  .cm-content
-  > .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ .HyperMD-header) {
-  padding-bottom: calc(8px + var(--cairn-text-pitch) - 18px);
-}
+  /* Obsidian draws the drag handles, the add-row button, and the shadow of a
+     table outside the rows, and Obsidian's table block scrolls a wide table
+     sideways. A scroll container clips everything outside the padding, so
+     table.table-editor scrolls in place of the block. The rows of a table with
+     collapsed borders are 0.5px taller than whole rules. */
+  & .cm-content > .cm-table-widget.cm-embed-block:not(.cm-gap) {
+    height: calc-size(auto, round(up, calc(size - 1px), var(--cairn-rule-pitch)));
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: visible;
+    overflow-clip-margin: 3em;
+  }
 
-/* A block a fraction of a pixel taller than one rule would round up to two
-   rules, so the rounding subtracts 0.5px first. CodeMirror sets the height of
-   each .cm-gap for the lines off screen, so the rounding doesn't apply to
-   .cm-gap. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > :not(.cm-gap) {
-  height: calc-size(auto, round(up, calc(size - 0.5px), var(--cairn-text-pitch)));
-}
+  /* Obsidian sizes the wrapper to the table, so a wide table overflows the page
+     in place of scrolling when the wrapper isn't capped. */
+  & .cm-content > .cm-table-widget .table-wrapper {
+    max-width: 100%;
+  }
 
-/* Obsidian renders a table only after a blank line. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-line:has(> br:only-child):has(+ .cm-table-widget) {
-  height: 0;
-  line-height: 0;
-}
+  /* Chromium draws the top and bottom border of a table with display: block on
+     the box of the table, besides the borders of the cells. */
+  & .cm-content > .cm-table-widget table.table-editor {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-top-width: 0;
+    border-bottom-width: 0;
+  }
 
-/* Obsidian draws the drag handles, the add-row button, and the shadow of a
-   table outside the rows, and Obsidian's table block scrolls a wide table
-   sideways. A scroll container clips everything outside the padding, so
-   table.table-editor scrolls in place of the block. The rows of a table with
-   collapsed borders are 0.5px taller than whole rules. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget.cm-embed-block:not(.cm-gap) {
-  height: calc-size(auto, round(up, calc(size - 1px), var(--cairn-text-pitch)));
-  padding-top: 0;
-  padding-bottom: 0;
-  overflow: visible;
-  overflow-clip-margin: 3em;
-}
+  /* The add-row button is over the line after the table. The table comes to the
+     front while the mouse is on the table. When you click the line from outside
+     the table, Obsidian puts the cursor on the line. */
+  & .cm-content > .cm-table-widget:hover {
+    z-index: 2;
+  }
 
-/* Obsidian sizes the wrapper to the table, so a wide table overflows the page
-   in place of scrolling when the wrapper isn't capped. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget
-  .table-wrapper {
-  max-width: 100%;
-}
+  /* A row is 1.5px taller than the line height of the cells. */
+  & .cm-content > .cm-table-widget .table-cell-wrapper {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: calc(var(--cairn-rule-pitch) - 1.5px);
+  }
 
-/* Chromium draws the top and bottom border of a table with display: block on
-   the box of the table, besides the borders of the cells. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget
-  table.table-editor {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-  border-top-width: 0;
-  border-bottom-width: 0;
-}
+  & .cm-content > .math-block {
+    align-content: center;
+  }
 
-/* The add-row button is over the line after the table. The table comes to the
-   front while the mouse is on the table. When you click the line from outside
-   the table, Obsidian puts the cursor on the line. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget:hover {
-  z-index: 2;
-}
+  /* When the MathJax container doesn't have padding, Chromium shows a vertical
+     scrollbar on the container. */
+  & .cm-content > .math-block > mjx-container {
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow-y: hidden;
+  }
 
-/* A row is 1.5px taller than the line height of the cells. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget
-  .table-cell-wrapper {
-  padding-top: 0;
-  padding-bottom: 0;
-  line-height: calc(var(--cairn-text-pitch) - 1.5px);
-}
+  /* A block before a blank line rounds down to whole rules, and the bottom of
+     the block hangs over the blank line. */
+  & .cm-content > :not(.cm-gap):has(+ .cm-line > br:only-child) {
+    height: calc-size(
+      auto,
+      max(var(--cairn-rule-pitch), round(down, calc(size + 0.5px), var(--cairn-rule-pitch)))
+    );
+    /* Obsidian sets contain: paint on an embed, and Chromium clips the part of
+       the embed over the blank line. Chromium 150 drops a calc() or a var() in
+       overflow-clip-margin. 3em is more than one rule at the largest Line
+       height of the settings. */
+    overflow-clip-margin: 3em;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .math-block {
-  align-content: center;
-}
+  /* When you click the part of the block over the blank line, Obsidian puts the
+     cursor on the blank line. */
+  & .cm-content > :not(.cm-gap) + .cm-line:has(> br:only-child) {
+    position: relative;
+    z-index: 1;
+  }
 
-/* When the MathJax container doesn't have padding, Chromium shows a vertical
-   scrollbar on the container. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .math-block
-  > mjx-container {
-  padding-top: 0;
-  padding-bottom: 0;
-  overflow-y: hidden;
-}
+  /* The rounding changes the height of an embedded note, so the card is on
+     ::before and ends 15px below the content of the note. The padding includes
+     the widths of the borders of the card. */
+  & .cm-content > .internal-embed.markdown-embed {
+    position: relative;
+    isolation: isolate;
+    padding: 13px 17px 15px 20px;
+    border: none;
+    background: none;
+    box-shadow: none;
+  }
 
-/* A block before a blank line rounds down to whole rules, and the bottom of
-   the block hangs over the blank line. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > :not(.cm-gap):has(+ .cm-line > br:only-child) {
-  height: calc-size(
-    auto,
-    max(var(--cairn-text-pitch), round(down, calc(size + 0.5px), var(--cairn-text-pitch)))
-  );
-  /* Obsidian sets contain: paint on an embed, and Chromium clips the part of
-     the embed over the blank line. Chromium 150 drops a calc() or a var() in
-     overflow-clip-margin. 3em is more than one rule at the largest Line
-     height of the settings. */
-  overflow-clip-margin: 3em;
-}
+  & .cm-content > .internal-embed.markdown-embed > .markdown-embed-content {
+    anchor-name: --cairn-embed-content;
+  }
 
-/* When you click the part of the block over the blank line, Obsidian puts the
-   cursor on the blank line. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > :not(.cm-gap)
-  + .cm-line:has(> br:only-child) {
-  position: relative;
-  z-index: 1;
-}
-
-/* The rounding changes the height of an embedded note, and the card ends 15px
-   below the content of the note. The padding includes the widths of the
-   card's borders. */
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .internal-embed.markdown-embed {
-  position: relative;
-  isolation: isolate;
-  padding: 13px 17px 15px 20px;
-  border: none;
-  background: none;
-  box-shadow: none;
-}
-
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .internal-embed.markdown-embed
-  > .markdown-embed-content {
-  anchor-name: --cairn-embed-content;
-}
-
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .internal-embed.markdown-embed::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: calc(anchor(--cairn-embed-content bottom) - 15px);
-  background-color: var(--cairn-card);
-  background-image: var(--cairn-tex-fibre);
-  background-size: 240px 240px;
-  border: 1px solid var(--cairn-line);
-  border-left: 4px solid var(--cairn-kraft-deep);
-  border-radius: var(--radius-m);
-  box-shadow: var(--shadow-s), var(--cairn-shadow-emboss);
+  & .cm-content > .internal-embed.markdown-embed::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: calc(anchor(--cairn-embed-content bottom) - 15px);
+  }
 }
 
 /* Respect reduced motion for anything that moves on its own. */

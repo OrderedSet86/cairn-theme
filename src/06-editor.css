@@ -18,6 +18,10 @@ body {
   /* The turned corner, and the card's side padding — one value, so the fold
      always covers the margin and never the text. */
   --cairn-quote-fold-size: 18px;
+  --cairn-quote-edge-width: 1px;
+  /* padding above the first line and below the last line of a card in Live
+     Preview */
+  --cairn-quote-line-padding: 8px;
   /* The notch is cut with a mask rather than a clip-path: a clip edge is a
      hard on/off test per pixel and stairsteps down a 45° cut, while a mask
      blends by alpha. The cut sits at fold-size / √2 along the gradient axis —
@@ -132,7 +136,15 @@ body {
    rhythm for good. Ruled paper doesn't know what's written on it either. */
 .markdown-source-view.mod-cm6 .cm-contentContainer,
 .markdown-preview-view .markdown-preview-sizer {
-  --cairn-rule-pitch: calc(1em * var(--line-height-normal));
+  /* Chromium rounds the height of a line down to a multiple of 1/64 px. When
+     the pitch falls between two multiples, the text drifts off the rules by up
+     to 1/64 px on each line down the page. In a heading that reads the
+     variable, 1em would be the font size of the heading. */
+  --cairn-rule-pitch: round(
+    down,
+    calc(var(--font-text-size) * var(--line-height-normal)),
+    calc(1px / 64)
+  );
   --cairn-rule-title-line: calc(var(--h1-size) * var(--h1-line-height));
   --cairn-rule-offset: calc(var(--cairn-rule-title-line) - var(--cairn-rule-pitch));
 
@@ -461,7 +473,7 @@ body {
   position: relative;
   margin: 1.2em 0;
   padding: 12px var(--cairn-quote-fold-size);
-  border: 1px solid var(--cairn-quote-edge);
+  border: var(--cairn-quote-edge-width) solid var(--cairn-quote-edge);
   border-radius: var(--radius-s);
   background-color: var(--cairn-quote-paper);
   /* The corner is genuinely gone — the desk shows through the notch. Which
@@ -486,8 +498,8 @@ body {
   /* Pulled out over the 1px border: the mask cuts from the border box, so the
      flap has to start there too or its hypotenuse lands a pixel inside the
      cut. */
-  top: -1px;
-  right: -1px;
+  top: calc(-1 * var(--cairn-quote-edge-width));
+  right: calc(-1 * var(--cairn-quote-edge-width));
   width: var(--cairn-quote-fold-size);
   height: var(--cairn-quote-fold-size);
   /* Filled solid, with no diagonal of its own — the card's mask cuts the
@@ -523,11 +535,11 @@ body {
    Putting the left inset on the leading quote marker lets Obsidian measure the
    same offset for line 1 and every wrapped continuation line. */
 .markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-quote:not(.HyperMD-callout) {
-  padding-top: 8px;
+  padding-top: var(--cairn-quote-line-padding);
   padding-bottom: 0;
   padding-inline-start: 0;
   padding-inline-end: var(--cairn-quote-fold-size);
-  border: 1px solid var(--cairn-quote-edge);
+  border: var(--cairn-quote-edge-width) solid var(--cairn-quote-edge);
   border-bottom: none;
   border-radius: var(--radius-s) var(--radius-s) 0 0;
   background-color: var(--cairn-quote-paper);
@@ -557,8 +569,8 @@ body {
   /* Pulled out over the 1px border: the mask cuts from the border box, so the
      flap has to start there too or its hypotenuse lands a pixel inside the
      cut. */
-  top: -1px;
-  right: -1px;
+  top: calc(-1 * var(--cairn-quote-edge-width));
+  right: calc(-1 * var(--cairn-quote-edge-width));
   width: var(--cairn-quote-fold-size);
   height: var(--cairn-quote-fold-size);
   /* Filled solid, with no diagonal of its own — the card's mask cuts the
@@ -601,8 +613,8 @@ body {
   .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ *:not(.HyperMD-quote)),
 .markdown-source-view.mod-cm6.is-live-preview
   .cm-line.HyperMD-quote:not(.HyperMD-callout):last-child {
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--cairn-quote-edge);
+  padding-bottom: var(--cairn-quote-line-padding);
+  border-bottom: var(--cairn-quote-edge-width) solid var(--cairn-quote-edge);
   border-bottom-left-radius: var(--radius-s);
   border-bottom-right-radius: var(--radius-s);
 }
@@ -823,16 +835,22 @@ input[type="checkbox"].task-list-item-checkbox:checked::after {
    stop cleanly at the embed border. Excludes hover popovers which wrap their
    own .markdown-embed directly inside .popover.hover-popover. */
 .markdown-rendered .internal-embed.markdown-embed,
-.markdown-source-view.mod-cm6 .internal-embed.markdown-embed {
+.markdown-source-view.mod-cm6 .internal-embed.markdown-embed,
+.markdown-source-view.mod-cm6.cairn-text-on-rules .cm-content > .internal-embed.markdown-embed::before,
+.cairn-text-on-rules .markdown-source-view.mod-cm6 .cm-content > .internal-embed.markdown-embed::before {
   background-color: var(--cairn-card);
   background-image: var(--cairn-tex-fibre);
   background-size: 240px 240px;
   border: 1px solid var(--cairn-line);
   border-left: 4px solid var(--cairn-kraft-deep);
   border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s), var(--cairn-shadow-emboss);
+}
+
+.markdown-rendered .internal-embed.markdown-embed,
+.markdown-source-view.mod-cm6 .internal-embed.markdown-embed {
   padding: 12px 16px 14px;
   margin: 1.1em 0;
-  box-shadow: var(--shadow-s), var(--cairn-shadow-emboss);
 }
 
 .markdown-rendered .internal-embed.markdown-embed .markdown-embed-title,

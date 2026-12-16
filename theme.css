@@ -533,13 +533,15 @@ body {
 
 .markdown-rendered h1,
 .cm-s-obsidian .cm-line.HyperMD-header-1 {
-  border-bottom: 3px double var(--cairn-kraft-deep);
+  --cairn-underline-width: 3px;
+  border-bottom: var(--cairn-underline-width) double var(--cairn-kraft-deep);
   padding-bottom: 0.3em;
 }
 
 .markdown-rendered h2,
 .cm-s-obsidian .cm-line.HyperMD-header-2 {
-  border-bottom: 1px dashed var(--cairn-kraft-deep);
+  --cairn-underline-width: 1px;
+  border-bottom: var(--cairn-underline-width) dashed var(--cairn-kraft-deep);
   padding-bottom: 0.25em;
 }
 
@@ -941,6 +943,9 @@ body {
   --blockquote-font-style: normal;
 
   --cairn-quote-fold-size: 18px;
+  --cairn-quote-edge-width: 1px;
+
+  --cairn-quote-line-padding: 8px;
 
   --cairn-quote-dogear: linear-gradient(
     225deg,
@@ -1010,7 +1015,12 @@ body {
 
 .markdown-source-view.mod-cm6 .cm-contentContainer,
 .markdown-preview-view .markdown-preview-sizer {
-  --cairn-rule-pitch: calc(1em * var(--line-height-normal));
+
+  --cairn-rule-pitch: round(
+    down,
+    calc(var(--font-text-size) * var(--line-height-normal)),
+    calc(1px / 64)
+  );
   --cairn-rule-title-line: calc(var(--h1-size) * var(--h1-line-height));
   --cairn-rule-offset: calc(var(--cairn-rule-title-line) - var(--cairn-rule-pitch));
 
@@ -1288,7 +1298,7 @@ body {
   position: relative;
   margin: 1.2em 0;
   padding: 12px var(--cairn-quote-fold-size);
-  border: 1px solid var(--cairn-quote-edge);
+  border: var(--cairn-quote-edge-width) solid var(--cairn-quote-edge);
   border-radius: var(--radius-s);
   background-color: var(--cairn-quote-paper);
 
@@ -1302,8 +1312,8 @@ body {
   content: "";
   position: absolute;
 
-  top: -1px;
-  right: -1px;
+  top: calc(-1 * var(--cairn-quote-edge-width));
+  right: calc(-1 * var(--cairn-quote-edge-width));
   width: var(--cairn-quote-fold-size);
   height: var(--cairn-quote-fold-size);
 
@@ -1323,11 +1333,11 @@ body {
 }
 
 .markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-quote:not(.HyperMD-callout) {
-  padding-top: 8px;
+  padding-top: var(--cairn-quote-line-padding);
   padding-bottom: 0;
   padding-inline-start: 0;
   padding-inline-end: var(--cairn-quote-fold-size);
-  border: 1px solid var(--cairn-quote-edge);
+  border: var(--cairn-quote-edge-width) solid var(--cairn-quote-edge);
   border-bottom: none;
   border-radius: var(--radius-s) var(--radius-s) 0 0;
   background-color: var(--cairn-quote-paper);
@@ -1355,8 +1365,8 @@ body {
   content: "";
   position: absolute;
 
-  top: -1px;
-  right: -1px;
+  top: calc(-1 * var(--cairn-quote-edge-width));
+  right: calc(-1 * var(--cairn-quote-edge-width));
   width: var(--cairn-quote-fold-size);
   height: var(--cairn-quote-fold-size);
 
@@ -1392,8 +1402,8 @@ body {
   .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ *:not(.HyperMD-quote)),
 .markdown-source-view.mod-cm6.is-live-preview
   .cm-line.HyperMD-quote:not(.HyperMD-callout):last-child {
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--cairn-quote-edge);
+  padding-bottom: var(--cairn-quote-line-padding);
+  border-bottom: var(--cairn-quote-edge-width) solid var(--cairn-quote-edge);
   border-bottom-left-radius: var(--radius-s);
   border-bottom-right-radius: var(--radius-s);
 }
@@ -1588,16 +1598,22 @@ input[type="checkbox"].task-list-item-checkbox:checked::after {
 }
 
 .markdown-rendered .internal-embed.markdown-embed,
-.markdown-source-view.mod-cm6 .internal-embed.markdown-embed {
+.markdown-source-view.mod-cm6 .internal-embed.markdown-embed,
+.markdown-source-view.mod-cm6.cairn-text-on-rules .cm-content > .internal-embed.markdown-embed::before,
+.cairn-text-on-rules .markdown-source-view.mod-cm6 .cm-content > .internal-embed.markdown-embed::before {
   background-color: var(--cairn-card);
   background-image: var(--cairn-tex-fibre);
   background-size: 240px 240px;
   border: 1px solid var(--cairn-line);
   border-left: 4px solid var(--cairn-kraft-deep);
   border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s), var(--cairn-shadow-emboss);
+}
+
+.markdown-rendered .internal-embed.markdown-embed,
+.markdown-source-view.mod-cm6 .internal-embed.markdown-embed {
   padding: 12px 16px 14px;
   margin: 1.1em 0;
-  box-shadow: var(--shadow-s), var(--cairn-shadow-emboss);
 }
 
 .markdown-rendered .internal-embed.markdown-embed .markdown-embed-title,
@@ -2091,206 +2107,128 @@ body.is-phone .markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement {
 }
 
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules) {
-  --cairn-text-pitch: round(
-    nearest,
-    calc(var(--font-text-size) * var(--line-height-normal)),
-    calc(1px / 64)
-  );
   --list-spacing: 0;
-}
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-contentContainer {
-  --cairn-rule-pitch: var(--cairn-text-pitch);
-}
+  & .cm-line.HyperMD-header {
+    line-height: var(--cairn-rule-pitch);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header {
-  line-height: var(--cairn-text-pitch);
-  padding-top: 0;
-  padding-bottom: 0;
-  border-bottom: none;
-  background-repeat: no-repeat;
-}
+  & .cm-line.HyperMD-header > :is(.cm-widgetBuffer, .cm-fold-indicator) {
+    vertical-align: top;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header
-  > :is(.cm-widgetBuffer, .cm-fold-indicator) {
-  vertical-align: top;
-}
+  & .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) {
+    text-box: trim-both cap alphabetic;
+    padding-top: calc((2 * var(--cairn-rule-pitch) - 1cap) / 2);
+    padding-bottom: calc((2 * var(--cairn-rule-pitch) - 1cap) / 2 - var(--cairn-underline-width));
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) {
-  text-box: trim-both cap alphabetic;
-  padding-top: calc((2 * var(--cairn-text-pitch) - 1cap) / 2);
-  padding-bottom: calc((2 * var(--cairn-text-pitch) - 1cap) / 2);
-}
+  &.is-live-preview .cm-content > .cm-line.HyperMD-quote:not(.HyperMD-callout) {
+    height: auto;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header-1 {
-  background-image:
-    linear-gradient(var(--cairn-kraft-deep), var(--cairn-kraft-deep)),
-    linear-gradient(var(--cairn-kraft-deep), var(--cairn-kraft-deep));
-  background-size: 100% 1px, 100% 1px;
-  background-position: left bottom, left bottom 2px;
-}
+  &.is-live-preview .cm-content
+    > .cm-line.HyperMD-quote:not(.HyperMD-callout)
+    + .cm-line:has(> br:only-child) {
+    --cairn-quote-extra: calc(2 * (var(--cairn-quote-line-padding) + var(--cairn-quote-edge-width)));
+    height: calc(var(--cairn-rule-pitch) - var(--cairn-quote-extra));
+    line-height: calc(var(--cairn-rule-pitch) - var(--cairn-quote-extra));
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-line.HyperMD-header-2 {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--cairn-kraft-deep) 0 3px,
-    rgba(0, 0, 0, 0) 3px 6px
-  );
-  background-size: 100% 1px;
-  background-position: left bottom;
-}
+  &.is-live-preview .cm-content
+    > .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ .HyperMD-header) {
+    padding-bottom: calc(
+      var(--cairn-rule-pitch) - var(--cairn-quote-line-padding) - 2 * var(--cairn-quote-edge-width)
+    );
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
-  .cm-content
-  > .cm-line.HyperMD-quote:not(.HyperMD-callout) {
-  height: auto;
-}
+  & .cm-content > :not(.cm-gap) {
+    height: calc-size(auto, round(up, calc(size - 0.5px), var(--cairn-rule-pitch)));
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
-  .cm-content
-  > .cm-line.HyperMD-quote:not(.HyperMD-callout)
-  + .cm-line:has(> br:only-child) {
-  height: calc(var(--cairn-text-pitch) - 18px);
-  line-height: calc(var(--cairn-text-pitch) - 18px);
-}
+  & .cm-content > .cm-line:has(> br:only-child):has(+ .cm-table-widget) {
+    height: 0;
+    line-height: 0;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
-  .cm-content
-  > .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ .HyperMD-header) {
-  padding-bottom: calc(8px + var(--cairn-text-pitch) - 18px);
-}
+  & .cm-content > .cm-table-widget.cm-embed-block:not(.cm-gap) {
+    height: calc-size(auto, round(up, calc(size - 1px), var(--cairn-rule-pitch)));
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: visible;
+    overflow-clip-margin: 3em;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > :not(.cm-gap) {
-  height: calc-size(auto, round(up, calc(size - 0.5px), var(--cairn-text-pitch)));
-}
+  & .cm-content > .cm-table-widget .table-wrapper {
+    max-width: 100%;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-line:has(> br:only-child):has(+ .cm-table-widget) {
-  height: 0;
-  line-height: 0;
-}
+  & .cm-content > .cm-table-widget table.table-editor {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-top-width: 0;
+    border-bottom-width: 0;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget.cm-embed-block:not(.cm-gap) {
-  height: calc-size(auto, round(up, calc(size - 1px), var(--cairn-text-pitch)));
-  padding-top: 0;
-  padding-bottom: 0;
-  overflow: visible;
-  overflow-clip-margin: 3em;
-}
+  & .cm-content > .cm-table-widget:hover {
+    z-index: 2;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget
-  .table-wrapper {
-  max-width: 100%;
-}
+  & .cm-content > .cm-table-widget .table-cell-wrapper {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: calc(var(--cairn-rule-pitch) - 1.5px);
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget
-  table.table-editor {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-  border-top-width: 0;
-  border-bottom-width: 0;
-}
+  & .cm-content > .math-block {
+    align-content: center;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget:hover {
-  z-index: 2;
-}
+  & .cm-content > .math-block > mjx-container {
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow-y: hidden;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .cm-table-widget
-  .table-cell-wrapper {
-  padding-top: 0;
-  padding-bottom: 0;
-  line-height: calc(var(--cairn-text-pitch) - 1.5px);
-}
+  & .cm-content > :not(.cm-gap):has(+ .cm-line > br:only-child) {
+    height: calc-size(
+      auto,
+      max(var(--cairn-rule-pitch), round(down, calc(size + 0.5px), var(--cairn-rule-pitch)))
+    );
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .math-block {
-  align-content: center;
-}
+    overflow-clip-margin: 3em;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .math-block
-  > mjx-container {
-  padding-top: 0;
-  padding-bottom: 0;
-  overflow-y: hidden;
-}
+  & .cm-content > :not(.cm-gap) + .cm-line:has(> br:only-child) {
+    position: relative;
+    z-index: 1;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > :not(.cm-gap):has(+ .cm-line > br:only-child) {
-  height: calc-size(
-    auto,
-    max(var(--cairn-text-pitch), round(down, calc(size + 0.5px), var(--cairn-text-pitch)))
-  );
+  & .cm-content > .internal-embed.markdown-embed {
+    position: relative;
+    isolation: isolate;
+    padding: 13px 17px 15px 20px;
+    border: none;
+    background: none;
+    box-shadow: none;
+  }
 
-  overflow-clip-margin: 3em;
-}
+  & .cm-content > .internal-embed.markdown-embed > .markdown-embed-content {
+    anchor-name: --cairn-embed-content;
+  }
 
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > :not(.cm-gap)
-  + .cm-line:has(> br:only-child) {
-  position: relative;
-  z-index: 1;
-}
-
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .internal-embed.markdown-embed {
-  position: relative;
-  isolation: isolate;
-  padding: 13px 17px 15px 20px;
-  border: none;
-  background: none;
-  box-shadow: none;
-}
-
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .internal-embed.markdown-embed
-  > .markdown-embed-content {
-  anchor-name: --cairn-embed-content;
-}
-
-:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
-  .cm-content
-  > .internal-embed.markdown-embed::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: calc(anchor(--cairn-embed-content bottom) - 15px);
-  background-color: var(--cairn-card);
-  background-image: var(--cairn-tex-fibre);
-  background-size: 240px 240px;
-  border: 1px solid var(--cairn-line);
-  border-left: 4px solid var(--cairn-kraft-deep);
-  border-radius: var(--radius-m);
-  box-shadow: var(--shadow-s), var(--cairn-shadow-emboss);
+  & .cm-content > .internal-embed.markdown-embed::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: calc(anchor(--cairn-embed-content bottom) - 15px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

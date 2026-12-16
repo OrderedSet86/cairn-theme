@@ -153,16 +153,16 @@
 /* --------------------------------------------------------------------------
    Write on the rules (cairn-text-on-rules). Live Preview only.
 
-   Each top-level block of the editor is a whole number of rules tall, so the
-   text after a list, heading, quote, callout, code block, table or image
-   starts on a rule. Reading view keeps the default layout. Works globally via
-   Style Settings or per note via frontmatter cssclasses: [cairn-text-on-rules].
+   In the editor, each line of text outside a card starts on a rule. Reading
+   view keeps the default layout. The toggle works for all notes from Style
+   Settings, or for one note with frontmatter cssclasses:
+   [cairn-text-on-rules].
    -------------------------------------------------------------------------- */
 
-/* Chromium lays out heights in steps of 1/64 px. When the rule spacing isn't a
-   whole number of steps, text drifts off the rules by about 1 px in 500 lines.
-   The pitch is in px, so a heading or a code line with another font size gets
-   the same pitch as the body text. */
+/* Chromium lays out heights in steps of 1/64 px. When the rule spacing isn't
+   a whole number of steps, text drifts off the rules by about 1 px in 500
+   lines. `--cairn-text-pitch` is in px. A pitch in em would follow the font
+   size of a heading or a code line. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules) {
   --cairn-text-pitch: round(
     nearest,
@@ -177,9 +177,9 @@
   --cairn-rule-pitch: var(--cairn-text-pitch);
 }
 
-/* A heading sits on one rule for each line of the heading. The H1 and H2
-   underlines would add height as borders, so the underlines are drawn on the
-   rule under the heading. */
+/* Each line of a heading takes one rule. Cairn draws the H1 and H2 underlines
+   as a border, and a border adds height, so the underlines are a background
+   on the rule under the heading. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-line.HyperMD-header {
   line-height: var(--cairn-text-pitch);
@@ -190,8 +190,8 @@
 }
 
 /* The fold arrow and CodeMirror's widget buffers are one heading font size
-   tall. At the baseline or the text top, they reach below the line and add a
-   rule to the heading. */
+   tall. A box of that height on the baseline or at the text top reaches below
+   the line and adds a rule to the heading. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-line.HyperMD-header
   > :is(.cm-widgetBuffer, .cm-fold-indicator) {
@@ -199,9 +199,9 @@
 }
 
 /* An H1 or an H2 takes two rules. The capital letters are centred between the
-   top of the heading and the underline on the lower rule. text-box trims the
-   line box to the capital letters, so the padding centres the letters and not
-   the line box. */
+   top of the heading and the underline on the lower rule. Chromium trims the
+   line box to the height of the capital letters, so the padding centres the
+   letters. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) {
   text-box: trim-both cap alphabetic;
@@ -229,10 +229,12 @@
   background-position: left bottom;
 }
 
-/* A quote card keeps Cairn's spacing. The card is 18px taller than the lines
-   of the card, because 06-editor.css adds 8px of padding and a 1px edge above
-   the first line and below the last line. The blank line after a quote takes
-   the rest of the rule, so the text after the quote starts on a rule. */
+/* The toggle doesn't change the spacing of a quote card. The card is 18px
+   taller than the lines of the card, because Cairn adds 8px of padding and a
+   1px edge above the first line and below the last line in 06-editor.css. The
+   rounding of blocks below would add a rule to the first and the last line,
+   so the lines of the card have height: auto. The blank line after a quote
+   takes the rest of the rule, so the text after the quote starts on a rule. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
   .cm-content
   > .cm-line.HyperMD-quote:not(.HyperMD-callout) {
@@ -247,27 +249,26 @@
   line-height: calc(var(--cairn-text-pitch) - 18px);
 }
 
-/* A heading after a quote doesn't need a blank line, so the last line of the
-   card takes the rest of the rule. */
+/* Obsidian ends a quote at a heading, so a heading can follow a quote without
+   a blank line. The last line of the card then takes the rest of the rule. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
   .cm-content
   > .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ .HyperMD-header) {
   padding-bottom: calc(var(--cairn-text-pitch) - 10px);
 }
 
-/* Callouts, code lines, tables, images, math and embeds round up to whole
-   rules. Without the 0.5px, a block a fraction of a pixel taller than one rule
-   rounds up to two rules. CodeMirror sets the height of each .cm-gap for the
-   lines off screen. */
+/* Callouts, code lines, images, math, and embeds round up to whole rules. A
+   block a fraction of a pixel taller than one rule would round up to two
+   rules, so the rounding subtracts 0.5px first. CodeMirror sets the height of
+   each .cm-gap for the lines off screen, so the rounding leaves .cm-gap out. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > :not(.cm-gap) {
   height: calc-size(auto, round(up, calc(size - 0.5px), var(--cairn-text-pitch)));
 }
 
-/* A table sits between the lines of text, and each row of the table takes one
-   rule. Obsidian needs a blank line above a table, and the blank line doesn't
-   take space. */
+/* Obsidian renders a table only after a blank line. The blank line doesn't
+   take space, so the table starts on the rule under the text above. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .cm-line:has(> br:only-child):has(+ .cm-table-widget) {
@@ -276,10 +277,11 @@
 }
 
 /* Obsidian draws the drag handles, the add-row button, and the shadow of a
-   table outside the rows. A scroll container clips everything outside the
-   padding, so the table scrolls a wide table sideways in place of the table
-   block. In a table with collapsed borders, the rows are 0.5px taller than
-   whole rules. */
+   table outside the rows, and Obsidian's table block scrolls a wide table
+   sideways. A scroll container clips everything outside the padding, so
+   table.table-editor scrolls in place of the block. The rows of a table with
+   collapsed borders are 0.5px taller than whole rules, so the rounding
+   subtracts 1px. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .cm-table-widget.cm-embed-block:not(.cm-gap) {
@@ -297,8 +299,8 @@
   max-width: 100%;
 }
 
-/* A table with display: block draws the top and bottom border of the table
-   besides the borders of the cells. */
+/* Chromium draws the top and bottom border of a table with display: block on
+   the box of the table, besides the borders of the cells. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .cm-table-widget
@@ -311,8 +313,8 @@
 }
 
 /* The add-row button is over the line after the table. The table comes to the
-   front while the mouse is on the table, so a click on the line from outside
-   the table puts the cursor on the line. */
+   front while the mouse is on the table. When you click the line from outside
+   the table, Obsidian puts the cursor on the line. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .cm-table-widget:hover {
@@ -329,8 +331,9 @@
   line-height: calc(var(--cairn-text-pitch) - 1.5px);
 }
 
-/* An equation sits in the middle of the whole rules of the math block. Without
-   the padding, Chromium shows a vertical scrollbar on the MathJax container. */
+/* An equation sits in the middle of the whole rules of the math block. When
+   the MathJax container doesn't have padding, Chromium shows a vertical
+   scrollbar on the container. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .math-block {
@@ -356,9 +359,10 @@
     auto,
     max(var(--cairn-text-pitch), round(down, calc(size + 0.5px), var(--cairn-text-pitch)))
   );
-  /* Obsidian's contain: paint on an embed clips the part that hangs over the
-     blank line. Chromium 150 drops a calc() or a var() in overflow-clip-margin.
-     3em is more than one rule at the largest Line height of the settings. */
+  /* Obsidian sets contain: paint on an embed, and Chromium clips the part of
+     the embed over the blank line. Chromium 150 drops a calc() or a var() in
+     overflow-clip-margin. 3em is more than one rule at the largest Line
+     height of the settings. */
   overflow-clip-margin: 3em;
 }
 
@@ -372,10 +376,10 @@
   z-index: 1;
 }
 
-/* The card of an embedded note ends 15px below the note's content, whatever
-   height the rounding gives the embed. ::before draws the card, from the top
-   of the embed down to the anchor on the content. The padding adds the card's
-   border widths. */
+/* The rounding changes the height of an embedded note, and the card ends 15px
+   below the content of the note. The card is on ::before, and anchor
+   positioning ends ::before at the content. The padding adds the widths of
+   the card's borders. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .internal-embed.markdown-embed {

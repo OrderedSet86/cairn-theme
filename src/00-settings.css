@@ -144,7 +144,7 @@ settings:
     -
         id: cairn-text-on-rules
         title: Write on the rules
-        description: In Live Preview, each line of text sits on a rule. Headings, quotes, callouts, code blocks, tables and images take whole rules, so the text after them starts on a rule. Ruled stock only.
+        description: In Live Preview, each line of text outside a card sits on a rule. The rules show on the Ruled paper stock.
         type: class-toggle
         default: false
     -

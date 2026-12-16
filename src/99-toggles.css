@@ -176,8 +176,9 @@
   --cairn-rule-pitch: var(--cairn-text-pitch);
 }
 
-/* Cairn's H1 and H2 underlines are borders, and a border adds height, so the
-   underlines are backgrounds on the rule under the heading. */
+/* Cairn's H1 and H2 underlines are borders, and a border is part of the
+   height of the line, so the underlines are backgrounds on the rule under the
+   heading. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-line.HyperMD-header {
   line-height: var(--cairn-text-pitch);
@@ -189,7 +190,7 @@
 
 /* The fold arrow and CodeMirror's widget buffers are one heading font size
    tall. A box of that height on the baseline or at the text top reaches below
-   the line and adds a rule to the heading. */
+   the line, and the heading is then one rule taller. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-line.HyperMD-header
   > :is(.cm-widgetBuffer, .cm-fold-indicator) {
@@ -229,7 +230,7 @@
    8px of padding and a 1px edge above the first line and below the last line
    in 06-editor.css. The rounding of blocks below would add a rule to the
    first and the last line, so the lines of the card have height: auto. The
-   blank line after a quote takes the rest of the rule. */
+   blank line after a quote is as tall as the rest of the rule. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
   .cm-content
   > .cm-line.HyperMD-quote:not(.HyperMD-callout) {
@@ -255,7 +256,8 @@
 
 /* A block a fraction of a pixel taller than one rule would round up to two
    rules, so the rounding subtracts 0.5px first. CodeMirror sets the height of
-   each .cm-gap for the lines off screen, so the rounding leaves .cm-gap out. */
+   each .cm-gap for the lines off screen, so the rounding doesn't apply to
+   .cm-gap. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > :not(.cm-gap) {
@@ -285,6 +287,8 @@
   overflow-clip-margin: 3em;
 }
 
+/* Obsidian sizes the wrapper to the table, so a wide table overflows the page
+   in place of scrolling when the wrapper isn't capped. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .cm-table-widget
@@ -341,9 +345,8 @@
   overflow-y: hidden;
 }
 
-/* The blank line after a block takes up the space between the block and the
-   next rule. The block rounds down to whole rules, and the bottom of the block
-   hangs over the blank line. */
+/* A block before a blank line rounds down to whole rules, and the bottom of
+   the block hangs over the blank line. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > :not(.cm-gap):has(+ .cm-line > br:only-child) {
@@ -369,8 +372,8 @@
 }
 
 /* The rounding changes the height of an embedded note, and the card ends 15px
-   below the content of the note. The padding adds the widths of the card's
-   borders. */
+   below the content of the note. The padding includes the widths of the
+   card's borders. */
 :is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
   .cm-content
   > .internal-embed.markdown-embed {

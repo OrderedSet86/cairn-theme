@@ -142,6 +142,12 @@ settings:
         default-light: 'rgba(150, 120, 80, 0.09)'
         default-dark: 'rgba(232, 220, 196, 0.055)'
     -
+        id: cairn-text-on-rules
+        title: Write on the rules
+        description: In Live Preview, each line of text sits on a rule. Headings, quotes, callouts, code blocks, tables and images take whole rules, so the text after them starts on a rule. Ruled stock only.
+        type: class-toggle
+        default: false
+    -
         id: cairn-title-rule-color
         title: Title rule color
         description: The heavier header rule sitting directly under each line of the note title on all paper stocks.

@@ -147,6 +147,12 @@ settings:
         default-light: 'rgba(150, 120, 80, 0.09)'
         default-dark: 'rgba(232, 220, 196, 0.055)'
     -
+        id: cairn-text-on-rules
+        title: Write on the rules
+        description: In Live Preview, each line of text sits on a rule. Headings, quotes, callouts, code blocks, tables and images take whole rules, so the text after them starts on a rule. Ruled stock only.
+        type: class-toggle
+        default: false
+    -
         id: cairn-title-rule-color
         title: Title rule color
         description: The heavier header rule sitting directly under each line of the note title on all paper stocks.
@@ -2082,6 +2088,209 @@ body.is-phone .markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement {
 .cairn-dim-chrome .workspace-split.mod-right-split:hover,
 .cairn-dim-chrome .workspace-tab-header-container:hover {
   opacity: 1;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules) {
+  --cairn-text-pitch: round(
+    nearest,
+    calc(var(--font-text-size) * var(--line-height-normal)),
+    calc(1px / 64)
+  );
+  --list-spacing: 0;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-contentContainer {
+  --cairn-rule-pitch: var(--cairn-text-pitch);
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-line.HyperMD-header {
+  line-height: var(--cairn-text-pitch);
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+  background-repeat: no-repeat;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-line.HyperMD-header
+  > :is(.cm-widgetBuffer, .cm-fold-indicator) {
+  vertical-align: top;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) {
+  text-box: trim-both cap alphabetic;
+  padding-top: calc((2 * var(--cairn-text-pitch) - 1cap) / 2);
+  padding-bottom: calc((2 * var(--cairn-text-pitch) - 1cap) / 2);
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-line.HyperMD-header-1 {
+  background-image:
+    linear-gradient(var(--cairn-kraft-deep), var(--cairn-kraft-deep)),
+    linear-gradient(var(--cairn-kraft-deep), var(--cairn-kraft-deep));
+  background-size: 100% 1px, 100% 1px;
+  background-position: left bottom, left bottom 2px;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-line.HyperMD-header-2 {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--cairn-kraft-deep) 0 3px,
+    rgba(0, 0, 0, 0) 3px 6px
+  );
+  background-size: 100% 1px;
+  background-position: left bottom;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
+  .cm-content
+  > .cm-line.HyperMD-quote:not(.HyperMD-callout) {
+  height: auto;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
+  .cm-content
+  > .cm-line.HyperMD-quote:not(.HyperMD-callout)
+  + .cm-line:has(> br:only-child) {
+  height: calc(var(--cairn-text-pitch) - 18px);
+  line-height: calc(var(--cairn-text-pitch) - 18px);
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6.is-live-preview, .markdown-source-view.mod-cm6.is-live-preview.cairn-text-on-rules)
+  .cm-content
+  > .cm-line.HyperMD-quote:not(.HyperMD-callout):has(+ .HyperMD-header) {
+  padding-bottom: calc(var(--cairn-text-pitch) - 10px);
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > :not(.cm-gap) {
+  height: calc-size(auto, round(up, calc(size - 0.5px), var(--cairn-text-pitch)));
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .cm-line:has(> br:only-child):has(+ .cm-table-widget) {
+  height: 0;
+  line-height: 0;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .cm-table-widget.cm-embed-block:not(.cm-gap) {
+  height: calc-size(auto, round(up, calc(size - 1px), var(--cairn-text-pitch)));
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: visible;
+  overflow-clip-margin: 3em;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .cm-table-widget
+  .table-wrapper {
+  max-width: 100%;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .cm-table-widget
+  table.table-editor {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-top-width: 0;
+  border-bottom-width: 0;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .cm-table-widget:hover {
+  z-index: 2;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .cm-table-widget
+  .table-cell-wrapper {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: calc(var(--cairn-text-pitch) - 1.5px);
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .math-block {
+  align-content: center;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .math-block
+  > mjx-container {
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow-y: hidden;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > :not(.cm-gap):has(+ .cm-line > br:only-child) {
+  height: calc-size(
+    auto,
+    max(var(--cairn-text-pitch), round(down, calc(size + 0.5px), var(--cairn-text-pitch)))
+  );
+
+  overflow-clip-margin: 3em;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > :not(.cm-gap)
+  + .cm-line:has(> br:only-child) {
+  position: relative;
+  z-index: 1;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .internal-embed.markdown-embed {
+  position: relative;
+  isolation: isolate;
+  padding: 13px 17px 15px 20px;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .internal-embed.markdown-embed
+  > .markdown-embed-content {
+  anchor-name: --cairn-embed-content;
+}
+
+:is(.cairn-text-on-rules .markdown-source-view.mod-cm6, .markdown-source-view.mod-cm6.cairn-text-on-rules)
+  .cm-content
+  > .internal-embed.markdown-embed::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(anchor(--cairn-embed-content bottom) - 15px);
+  background-color: var(--cairn-card);
+  background-image: var(--cairn-tex-fibre);
+  background-size: 240px 240px;
+  border: 1px solid var(--cairn-line);
+  border-left: 4px solid var(--cairn-kraft-deep);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s), var(--cairn-shadow-emboss);
 }
 
 @media (prefers-reduced-motion: reduce) {

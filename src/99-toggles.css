@@ -151,7 +151,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Write on the rules (cairn-text-on-rules). Live Preview only.
+   Rule-align everything (cairn-text-on-rules). Live Preview only.
 
    In the editor, each line of text outside a card starts on a rule. The
    toggle works for all notes from Style Settings, or for one note with

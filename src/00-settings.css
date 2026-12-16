@@ -143,8 +143,8 @@ settings:
         default-dark: 'rgba(232, 220, 196, 0.055)'
     -
         id: cairn-text-on-rules
-        title: Write on the rules
-        description: In Live Preview, each line of text outside a card sits on a rule. The rules show on the Ruled paper stock.
+        title: Rule-align everything
+        description: Make non-paragraph content (such as bullet points, todos, headings, callouts, images, tables, equations, and code snippets) align correctly to paper rules.
         type: class-toggle
         default: false
     -
